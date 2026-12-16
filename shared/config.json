@@ -1,0 +1,12 @@
+{
+  "liveModel": "gemini-4-live",
+  "cheapExecutor": "gemini-3.5-flash-lite",
+  "smartExecutor": "gemini-3.8-flash",
+  "keyPage": "https://aistudio.google.com/apikey",
+  "repo": "https://github.com/dinfy07/jarvis",
+  "idleOffSec": 120,
+  "sendCountdownSec": 3,
+  "gate": {"minLevel": 0.006, "floorFactor": 2.5, "tailSec": 1.2, "prerollChunks": 16},
+  "transcriptionLanguages": ["kk-KZ", "ru-RU", "en-US"],
+  "silenceDurationMs": 600
+}

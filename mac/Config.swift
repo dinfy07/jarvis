@@ -12,10 +12,11 @@ enum AppInfo {
   static let keyPage = URL(string: "https://aistudio.google.com/apikey")!
   static let repo = URL(string: "https://github.com/dinfy07/jarvis")!
 
-  // Cheapest models that do the job. Override: defaults write io.github.dinfy07.jarvis model|executorModel NAME
-  static let liveModel = "gemini-4-live"
-  static let cheapExecutor = "gemini-3.5-flash-lite"
-  static let smartExecutor = "gemini-3.8-flash"
+  // Cheapest models that do the job (shared/config.json). Override: defaults write io.github.dinfy07.jarvis model|executorModel NAME
+  private static let shared = (try? JSONSerialization.jsonObject(with: Data(sharedConfigJSON.utf8))) as? [String: Any] ?? [:]
+  static let liveModel = shared["liveModel"] as? String ?? "gemini-4-live"
+  static let cheapExecutor = shared["cheapExecutor"] as? String ?? "gemini-3.5-flash-lite"
+  static let smartExecutor = shared["smartExecutor"] as? String ?? "gemini-3.8-flash"
   static var executorModel: String {
     if let m = UserDefaults.standard.string(forKey: "executorModel"), !m.isEmpty { return m }
     return UserDefaults.standard.bool(forKey: "smartExecutor") ? smartExecutor : cheapExecutor

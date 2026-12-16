@@ -13,13 +13,21 @@ xcrun --find swiftc >/dev/null 2>&1 || { echo "Install Xcode Command Line Tools 
 mkdir -p "$out"
 stage="$(mktemp -d "${TMPDIR:-/tmp}/jarvis-app.XXXXXXXX")"
 trap 'rm -rf "$stage"' EXIT
+# Prompt, tool schemas and models shared with the Windows version (shared/), embedded as Swift strings.
+shared="$src/../shared"
+for f in prompt.txt tools.json config.json; do [[ -f "$shared/$f" ]] || { echo "Missing shared/$f" >&2; exit 1; }; done
+{
+  printf 'let sharedPrompt = #"""\n'; cat "$shared/prompt.txt"; printf '\n"""#\n'
+  printf 'let sharedToolsJSON = #"""\n'; cat "$shared/tools.json"; printf '\n"""#\n'
+  printf 'let sharedConfigJSON = #"""\n'; cat "$shared/config.json"; printf '\n"""#\n'
+} > "$stage/SharedData.swift"
 root="$stage/Jarvis.app/Contents"
 mkdir -p "$root/MacOS" "$root/Resources"
 archs=(arm64 x86_64)
 [[ "${JARVIS_ARCH:-}" != "" ]] && archs=("$JARVIS_ARCH")
 bins=()
 for a in "${archs[@]}"; do
-  xcrun swiftc -O -swift-version 5 -target "$a-apple-macosx14.0" -o "$stage/Jarvis-$a" "${files[@]/#/$src/}"
+  xcrun swiftc -O -swift-version 5 -target "$a-apple-macosx14.0" -o "$stage/Jarvis-$a" "${files[@]/#/$src/}" "$stage/SharedData.swift"
   bins+=("$stage/Jarvis-$a")
 done
 lipo -create "${bins[@]}" -output "$root/MacOS/Jarvis"

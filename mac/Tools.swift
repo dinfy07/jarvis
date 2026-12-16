@@ -3,34 +3,8 @@ import AppKit
 import ApplicationServices
 import Foundation
 
-// Short English prompt: fewer tokens than Russian; Jarvis still speaks the user's language.
-let basePrompt = """
-You are Jarvis (Джарвис), a voice assistant on the user's Mac. The user speaks Kazakh, Russian or English; \
-when you must speak, use the user's language.
-
-Main rule: stay silent. Do not confirm, repeat, comment or greet; just call tools. Speak only when you cannot \
-continue without the user: ask one short question ending with "?". If speech is not addressed to you \
-(other people, noise, video), do nothing.
-
-Tools:
-- open_app: "open Telegram".
-- open_chat(app, name): open a person's or group chat. Pass the name as heard even if unsure; the tool matches \
-similar chat names. If it returns ambiguous, briefly ask which chat (name the options), then call it with the exact name. \
-Afterwards the cursor is in the message field.
-- insert_text: put text where the cursor is: dictation ("write ...", "type ...") and the message after open_chat. \
-Proper capitals and punctuation, add nothing. If no app or person is named, just insert_text.
-- Corrections ("no, change it to ..."): insert_text with replace=true and the full new text.
-- open_url: websites and web search (https://www.google.com/search?q=...).
-- "Write <name> that ..." = open_chat, then insert_text. Messenger not named: WhatsApp.
-- send_message: only on "send" and only if you already inserted text into the open chat in this conversation. \
-Don't ask twice. After "don't send", wait for "send".
-- do_task(goal): everything else in apps or the browser (create a note, find a file, read a message, press a button). \
-Describe it in one sentence; an executor does it; stay silent meanwhile. If it read something the user asked about, \
-retell it briefly aloud.
-- remember(fact): "remember that ...": a short fact about the user or their contacts.
-- stop_listening: "stop", "turn off", "that's all, thanks".
-Never invent recipients or text. One tool at a time, wait for its result.
-"""
+// The prompt and tool schemas come from shared/ (same for Mac and Windows).
+let basePrompt = sharedPrompt
 
 // Full prompt: rules + profile + memory + chat names (capped to keep tokens low).
 func systemPrompt(contacts: [String]) -> String {
@@ -46,37 +20,7 @@ func systemPrompt(contacts: [String]) -> String {
 }
 
 func toolDeclarations() -> [[String: Any]] {
-  func obj(_ props: [String: Any], _ req: [String]) -> [String: Any] {
-    ["type": "object", "properties": props, "required": req]
-  }
-  let str: (String) -> [String: Any] = { ["type": "string", "description": $0] }
-  return [
-    ["name": "open_app", "behavior": "BLOCKING",
-     "description": "Открыть приложение Mac или переключиться на него.",
-     "parameters": obj(["name": str("Название приложения, например Telegram, WhatsApp, Safari, Notes")], ["name"])],
-    ["name": "open_chat", "behavior": "BLOCKING",
-     "description": "Открыть чат в WhatsApp или Telegram и поставить курсор в поле сообщения. Возвращает opened, ambiguous (спроси владельца) или error.",
-     "parameters": obj(["app": ["type": "string", "enum": ["WhatsApp", "Telegram"]],
-                        "name": str("Имя контакта или группы, как услышал")], ["app", "name"])],
-    ["name": "insert_text", "behavior": "BLOCKING",
-     "description": "Вставить текст в поле, где сейчас курсор. replace=true — заменить весь текст поля (для исправлений).",
-     "parameters": obj(["text": str("Готовый текст"), "replace": ["type": "boolean"]], ["text"])],
-    ["name": "open_url", "behavior": "BLOCKING",
-     "description": "Открыть сайт или поиск в браузере.",
-     "parameters": obj(["url": str("Адрес https://…")], ["url"])],
-    ["name": "send_message", "behavior": "BLOCKING",
-     "description": "Отправить сообщение, которое ты вставил в открытый чат. Владелец видит строку «Отправка» 3 секунды и может отменить.",
-     "parameters": obj(["app": str("WhatsApp или Telegram"), "recipient": str("Кому"), "text": str("Коротко текст")], ["app", "recipient"])],
-    ["name": "do_task", "behavior": "BLOCKING",
-     "description": "Выполнить задачу в приложениях Mac или браузере (кроме отправки сообщений). Возвращает result или error.",
-     "parameters": obj(["goal": str("Задача одним предложением, с названием приложения")], ["goal"])],
-    ["name": "remember", "behavior": "BLOCKING",
-     "description": "Запомнить короткий факт о владельце или его контактах.",
-     "parameters": obj(["fact": str("Факт одним предложением")], ["fact"])],
-    ["name": "stop_listening", "behavior": "BLOCKING",
-     "description": "Turn Jarvis off.",
-     "parameters": obj([:], [])],
-  ]
+  (try? JSONSerialization.jsonObject(with: Data(sharedToolsJSON.utf8))) as? [[String: Any]] ?? []
 }
 
 func runProcess(_ path: String, _ args: [String], timeout: Double) -> (Int32, String) {
