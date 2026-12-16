@@ -6,7 +6,7 @@ set -euo pipefail
 [[ "$(uname -s)" = Darwin ]] || { echo "Jarvis builds on macOS only" >&2; exit 1; }
 src="$(cd "$(dirname "$0")" && pwd)"
 out="${1:-$src/../build}"
-version="${JARVIS_VERSION:-1.0.0}"
+version="${JARVIS_VERSION:-$(cat "$src/../VERSION" 2>/dev/null || echo 0.0.0)}"
 files=(main.swift Config.swift KeyCheck.swift Onboarding.swift Gate.swift Orb.swift Shaders.swift Voice.swift Tools.swift Chat.swift Engine.swift Executor.swift Profile.swift)
 for f in "${files[@]}"; do [[ -f "$src/$f" ]] || { echo "Missing $f" >&2; exit 1; }; done
 xcrun --find swiftc >/dev/null 2>&1 || { echo "Install Xcode Command Line Tools first: xcode-select --install" >&2; exit 1; }

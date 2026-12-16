@@ -1,7 +1,8 @@
 #!/bin/bash
-# Release files: mac/package.sh VERSION  →  dist/Jarvis.zip, Jarvis.zip.sha256, Jarvis.dmg
+# Release files: mac/package.sh [VERSION]  →  dist/Jarvis.zip, Jarvis.zip.sha256, Jarvis.dmg
 set -euo pipefail
-v="${1:?version, e.g. 1.0.0}"
+root0="$(cd "$(dirname "$0")/.." && pwd)"
+v="${1:-$(cat "$root0/VERSION")}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 dist="$root/dist"
 rm -rf "$dist"; mkdir -p "$dist"
