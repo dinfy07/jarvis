@@ -29,7 +29,7 @@ macOS 14+ · Windows 10/11 (бета)
 - «Заметкаға жаңа жазба жаса», «Соңғы хабарламаны оқы»
 - «Тоқта» → өшеді
 
-### Орнату (1 минут)
+### Mac-қа орнату (1 минут)
 
 1. **Терминал** ашыңыз (Spotlight: ⌘ Space → «Терминал») да, мына жолды қойып, Enter басыңыз:
    ```bash
@@ -74,7 +74,7 @@ Windows-та әзірге жұмыс істейді: қолданба мен с�
 
 Джарвис молчит и делает. Вслух говорит, только когда задаёт вопрос или пересказывает то, что вы просили прочитать.
 
-### Установка
+### Установка на Mac
 
 **Самый простой путь** — откройте **Терминал** (⌘ Пробел → «Терминал»), вставьте строку и нажмите Enter:
 
@@ -189,7 +189,7 @@ powershell -ExecutionPolicy Bypass -c "& ([scriptblock]::Create((irm https://raw
 
 Jarvis stays silent and acts. It speaks only to ask a question or to read back what you asked for. It understands Kazakh, Russian and English.
 
-### Install
+### Install on Mac
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/dinfy07/jarvis/main/install.sh | bash
