@@ -44,6 +44,18 @@ jobs:
           "$hash  Jarvis-Windows.zip" | Out-File -Encoding ascii -NoNewline Jarvis-Windows.zip.sha256
           Write-Host "Jarvis $version, zip $((Get-Item Jarvis-Windows.zip).Length / 1MB) MB, sha256 $hash"
 
+      - name: Smoke test (start Jarvis.exe, check the log, quit)
+        shell: pwsh
+        run: |
+          $p = Start-Process out/Jarvis/Jarvis.exe -PassThru
+          Start-Sleep -Seconds 12
+          if ($p.HasExited) { throw "Jarvis.exe exited with code $($p.ExitCode)" }
+          $log = Join-Path $env:LOCALAPPDATA 'Jarvis\jarvis.log'
+          Get-Content $log
+          if (-not (Select-String -Path $log -Pattern 'app: started' -Quiet)) { throw 'no start line in the log' }
+          if (Select-String -Path $log -Pattern 'crash:' -Quiet) { throw 'crash in the log' }
+          Stop-Process -Id $p.Id -Force
+
       - uses: actions/upload-artifact@v4
         with:
           name: Jarvis-Windows
@@ -59,3 +71,36 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: gh release upload $env:TAG Jarvis-Windows.zip Jarvis-Windows.zip.sha256 --clobber
+
+  # After the release has the zip: install it the way users do, check it starts, uninstall.
+  install-test:
+    needs: build
+    if: github.event_name == 'release' || inputs.tag != ''
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install from the latest release
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File install.ps1
+          if ($LASTEXITCODE) { throw "install.ps1 failed" }
+          Start-Sleep -Seconds 10
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\Jarvis\Jarvis.exe'
+          if (-not (Test-Path $exe)) { throw 'Jarvis.exe not installed' }
+          if (-not (Get-Process Jarvis -ErrorAction SilentlyContinue)) { throw 'Jarvis is not running' }
+          if (-not (Test-Path (Join-Path ([Environment]::GetFolderPath('Startup')) 'Jarvis.lnk'))) { throw 'no startup shortcut' }
+          Get-Content (Join-Path $env:LOCALAPPDATA 'Jarvis\jarvis.log')
+      - name: Second start opens the setup window instead of a second copy
+        shell: pwsh
+        run: |
+          & (Join-Path $env:LOCALAPPDATA 'Programs\Jarvis\Jarvis.exe')
+          Start-Sleep -Seconds 3
+          $n = @(Get-Process Jarvis -ErrorAction SilentlyContinue).Count
+          if ($n -ne 1) { throw "expected 1 Jarvis process, got $n" }
+      - name: Uninstall
+        shell: pwsh
+        run: |
+          powershell -ExecutionPolicy Bypass -File install.ps1 -Uninstall
+          if (Test-Path (Join-Path $env:LOCALAPPDATA 'Programs\Jarvis')) { throw 'app folder left behind' }
+          if (Test-Path (Join-Path ([Environment]::GetFolderPath('Startup')) 'Jarvis.lnk')) { throw 'startup shortcut left behind' }
+          if (Get-Process Jarvis -ErrorAction SilentlyContinue) { throw 'Jarvis still running' }

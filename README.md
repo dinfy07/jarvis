@@ -1,11 +1,12 @@
 <p align="center"><img src="docs/icon.png" width="120" alt="Jarvis"></p>
 
-<h1 align="center">Jarvis — голосовой помощник для Mac</h1>
+<h1 align="center">Jarvis — голосовой помощник для Mac и Windows</h1>
 
 <p align="center">
 <b>Қазақша · Русский · English</b><br>
 Открывает приложения, пишет текст, отправляет сообщения в WhatsApp и Telegram — голосом.<br>
-Понимает казахский, русский и английский. Работает на Gemini Live.
+Понимает казахский, русский и английский. Работает на Gemini Live.<br>
+macOS 14+ · Windows 10/11 (бета)
 </p>
 
 <p align="center"><a href="#қазақша">Қазақша</a> · <a href="#русский">Русский</a> · <a href="#english">English</a> · <a href="INSTALL_FOR_AI.md">Для ИИ-агентов</a></p>
@@ -42,6 +43,19 @@
 Кілтті агентке бермеңіз — оны Jarvis терезесіне өзіңіз қоясыз.
 
 **Кілтті ауыстыру/жою:** мәзір жолағындағы белгіше → «Gemini кілті…». **Өшіру (жою):** `… install.sh | bash -s -- --uninstall`.
+
+#### Windows (бета)
+
+> ⚠️ Windows нұсқасы — бета: нақты компьютерде әлі тексерілмеген. Қате болса, [Issues](https://github.com/dinfy07/jarvis/issues) бөліміне жазыңыз.
+
+1. **PowerShell** ашыңыз (Пуск → «PowerShell») да, мына жолды қойып, Enter басыңыз:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/dinfy07/jarvis/main/install.ps1 | iex"
+   ```
+2. Jarvis ашылып, **Gemini кілтін** сұрайды (кілт Windows тіркелгі деректері менеджерінде сақталады).
+3. **Ctrl+Alt+J** басыңыз да, сөйлеңіз. Экранның жоғарғы ортасындағы шарды басуға да болады.
+
+Windows-та әзірге жұмыс істейді: қолданба мен сайт ашу, мәтін жазу, WhatsApp/Telegram чаттары (бета), 3 секундтық жіберу. «Заметка жаса» сияқты күрделі тапсырмалар — кейін.
 
 Құпиялылық, баға және толық сипаттама — төмендегі [орысша](#русский) және [ағылшынша](#english) бөлімдерде.
 
@@ -126,9 +140,40 @@ curl -fsSL https://raw.githubusercontent.com/dinfy07/jarvis/main/install.sh | ba
 
 Удалит приложение, ключ из Связки ключей, файлы, журнал, настройки и разрешения.
 
-### Windows
+### Windows (бета)
 
-Версия для Windows в работе. Mac-версия — первая.
+> ⚠️ **Бета: Windows-версия не проверена на реальном ПК** — собирается и проходит проверки в GitHub Actions. Если что-то не работает, напишите в [Issues](https://github.com/dinfy07/jarvis/issues) и приложите журнал.
+
+**Установка** — откройте **PowerShell** (Пуск → «PowerShell»), вставьте строку и нажмите Enter:
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/dinfy07/jarvis/main/install.ps1 | iex"
+```
+
+Скрипт скачает `Jarvis-Windows.zip` из [Releases](https://github.com/dinfy07/jarvis/releases), проверит контрольную сумму, распакует в `%LOCALAPPDATA%\Programs\Jarvis`, добавит ярлыки в «Пуск» и автозапуск и запустит Jarvis. Права администратора не нужны.
+
+**Вручную** — скачайте `Jarvis-Windows.zip`, распакуйте в любую папку, запустите `Jarvis.exe`. Приложение не подписано платным сертификатом, поэтому Windows SmartScreen может показать «Windows защитила ваш компьютер»: нажмите **Подробнее → Выполнить в любом случае**.
+
+**Через ИИ-агента:** «Install Jarvis on my Windows PC: https://github.com/dinfy07/jarvis (follow INSTALL_FOR_AI.md)».
+
+**Как пользоваться:** **Ctrl+Alt+J** — включить и выключить (или клик по сфере вверху экрана). Меню — значок в трее у часов. Первый запуск: приветствие на трёх языках, окно ключа Gemini (та же проверка с понятными ошибками), подсказка про доступ к микрофону (Параметры → Конфиденциальность → Микрофон).
+
+| Работает | Пока нет (следующий этап) |
+|---|---|
+| Открыть приложение или сайт, поиск Google | «Исполнитель» задач внутри приложений («создай заметку», «прочитай последнее сообщение») — Джарвис честно скажет, что на Windows это пока не умеет |
+| Диктовка и исправление текста в любом поле | |
+| Чаты WhatsApp и Telegram через UI Automation (бета), отправка с 3-секундной отменой (Esc) | |
+| Память, профиль «О себе», шлюз речи, автовыключение | |
+
+- Ключ — только в **диспетчере учётных данных Windows** (`jarvis.gemini-api-key`). Сменить или удалить: трей → «Ключ Gemini…».
+- Файлы: настройки, профиль и память — `%APPDATA%\Jarvis`, журнал — `%LOCALAPPDATA%\Jarvis\jarvis.log` (без ключа и звука).
+- Требования: Windows 10 (1809+) или 11, 64-бит, микрофон.
+
+**Удаление** (приложение, ярлыки, ключ, настройки и журнал):
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/dinfy07/jarvis/main/install.ps1))) -Uninstall"
+```
 
 ---
 
@@ -177,6 +222,20 @@ The key lives only in your Keychain and goes only to Google. Audio is streamed t
 curl -fsSL https://raw.githubusercontent.com/dinfy07/jarvis/main/install.sh | bash -s -- --uninstall
 ```
 
+### Windows (beta)
+
+> ⚠️ **Beta: the Windows version has not been tested on a real PC yet.** It builds and passes checks in GitHub Actions. If something doesn’t work, please open an [issue](https://github.com/dinfy07/jarvis/issues) with the log.
+
+```powershell
+powershell -ExecutionPolicy Bypass -c "irm https://raw.githubusercontent.com/dinfy07/jarvis/main/install.ps1 | iex"
+```
+
+Installs to `%LOCALAPPDATA%\Programs\Jarvis` (no admin rights), adds Start menu and startup shortcuts and opens Jarvis. Manual install: unzip `Jarvis-Windows.zip` from Releases and run `Jarvis.exe`; if SmartScreen warns, click **More info → Run anyway** (the app is not code-signed).
+
+**Ctrl+Alt+J** turns Jarvis on and off (or click the orb at the top of the screen); the menu is in the tray. Works: opening apps and sites, dictation, WhatsApp/Telegram chats via UI Automation (beta), sending with a 3-second undo (Esc), memory, speech gate, auto-off. Not yet: the in-app task executor (“create a note”) — Jarvis says so. The key lives only in Windows Credential Manager; settings, profile and memory in `%APPDATA%\Jarvis`, log in `%LOCALAPPDATA%\Jarvis`. Requires Windows 10 1809+ or 11, 64-bit.
+
+Uninstall: `powershell -ExecutionPolicy Bypass -c "& ([scriptblock]::Create((irm https://raw.githubusercontent.com/dinfy07/jarvis/main/install.ps1))) -Uninstall"`
+
 ### Advanced
 
 ```bash
@@ -187,7 +246,13 @@ defaults write io.github.dinfy07.jarvis streamSilence -bool true       # stream 
 defaults write io.github.dinfy07.jarvis lang kk                        # kk | ru | en
 ```
 
-How it works: `mac/main.swift` (orb, hotkey, tool queue, send with undo), `Voice.swift` (mic, speaker, Gemini Live WebSocket), `Tools.swift` (prompt, tools), `Chat.swift` (WhatsApp/Telegram via Accessibility), `Engine.swift` + `Executor.swift` (task executor), `Onboarding.swift` + `KeyCheck.swift` (first launch), `Gate.swift` (speech gate, login item), `Orb.swift` + `Shaders.swift` (Metal orb). Build: `mac/build-app.sh`.
+On Windows the same keys go into `%APPDATA%\Jarvis\settings.json`, e.g. `{"idleOffSec": 300, "lang": "kk"}`.
+
+Shared by both apps: `shared/prompt.txt` (system prompt), `shared/tools.json` (tool schemas), `shared/config.json` (models, speech gate, timings).
+
+How it works on the Mac: `mac/main.swift` (orb, hotkey, tool queue, send with undo), `Voice.swift` (mic, speaker, Gemini Live WebSocket), `Tools.swift` (prompt, tools), `Chat.swift` (WhatsApp/Telegram via Accessibility), `Engine.swift` + `Executor.swift` (task executor), `Onboarding.swift` + `KeyCheck.swift` (first launch), `Gate.swift` (speech gate, login item), `Orb.swift` + `Shaders.swift` (Metal orb). Build: `mac/build-app.sh`.
+
+On Windows (C#/.NET 8): `windows/Jarvis.Core` (Gemini Live client, key check, speech gate, name matching, orb on SkiaSharp — runs on any OS), `windows/Jarvis.Win` (WPF orb window, tray, Ctrl+Alt+J, NAudio, Credential Manager, UI Automation tools), `windows/Jarvis.Tests` (`dotnet run --project windows/Jarvis.Tests -- selftest`). CI: `.github/workflows/windows.yml` builds and attaches `Jarvis-Windows.zip` to each release.
 
 ## License
 

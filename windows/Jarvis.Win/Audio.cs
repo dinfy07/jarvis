@@ -19,12 +19,26 @@ sealed class AudioIO
     {
         if (Running) return;
         if (WaveInEvent.DeviceCount == 0) throw new InvalidOperationException(Jarvis.Text.L("Микрофон не найден", "Микрофон табылмады", "No microphone found"));
-        input = new WaveInEvent { WaveFormat = new WaveFormat(16000, 16, 1), BufferMilliseconds = 40, NumberOfBuffers = 4 };
-        input.DataAvailable += (_, e) => Mic(e.Buffer, e.BytesRecorded);
+        // -1 = the default recording device (Windows converts it to 16 kHz mono); device 0 as a fallback.
+        foreach (var device in new[] { -1, 0 })
+        {
+            try
+            {
+                input = new WaveInEvent { DeviceNumber = device, WaveFormat = new WaveFormat(16000, 16, 1), BufferMilliseconds = 40, NumberOfBuffers = 4 };
+                input.DataAvailable += (_, e) => Mic(e.Buffer, e.BytesRecorded);
+                input.StartRecording();
+                break;
+            }
+            catch (Exception e)
+            {
+                Jarvis.Log.Write($"audio: input device {device}: {e.Message}");
+                input?.Dispose(); input = null;
+                if (device == 0) throw;
+            }
+        }
         buffer = new BufferedWaveProvider(new WaveFormat(24000, 16, 1)) { BufferDuration = TimeSpan.FromSeconds(120), DiscardOnBufferOverflow = true, ReadFully = true };
         output = new WaveOutEvent { DesiredLatency = 120 };
         output.Init(buffer);
-        input.StartRecording();
         output.Play();
         Running = true;
         SilentSeconds = 0;
