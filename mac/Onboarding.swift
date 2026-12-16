@@ -250,12 +250,14 @@ final class SetupWindow: NSObject, NSWindowDelegate {
     a.addButton(withTitle: L("Удалить", "Жою", "Delete"))
     a.addButton(withTitle: L("Отмена", "Болдырмау", "Cancel"))
     a.alertStyle = .warning
-    guard a.runModal() == .alertFirstButtonReturn else { return }
-    KeyStore.delete()
-    Log.write("key: deleted by user")
-    onKeyChanged?()
-    show(.key)
-    say(L("Ключ удалён.", "Кілт жойылды.", "The key was deleted."), .secondaryLabelColor)
+    a.beginSheetModal(for: window) { [weak self] r in
+      guard let self = self, r == .alertFirstButtonReturn else { return }
+      KeyStore.delete()
+      Log.write("key: deleted by user")
+      self.onKeyChanged?()
+      self.show(.key)
+      self.say(L("Ключ удалён.", "Кілт жойылды.", "The key was deleted."), .secondaryLabelColor)
+    }
   }
 
   // Checks: the key arrives on stdin (never on screen or in the log) and goes through the same button as a typed one.

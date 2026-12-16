@@ -89,6 +89,8 @@ curl -fsSL https://raw.githubusercontent.com/dinfy07/jarvis/main/install.sh | ba
 3. Разрешения: **Микрофон** и **Универсальный доступ** (для клавиши ⌥ и управления приложениями). Окно показывает, что нажать, и ставит галочки сами, как только разрешение дано. После Универсального доступа Jarvis один раз перезапустится сам.
 4. Jarvis добавляется в автозапуск (можно выключить в меню).
 
+После **обновления** Jarvis macOS может один раз спросить пароль Mac для доступа к ключу в Связке ключей — введите его и нажмите «Всегда разрешать». Так macOS защищает ключ от чужих программ.
+
 <img src="docs/key-invalid.png" width="420" alt="Неверный ключ">
 
 ### Меню (значок в строке меню)
@@ -159,6 +161,7 @@ Requires macOS 14+, Apple Silicon or Intel.
 ### First launch
 
 A greeting banner in three languages, then the **Gemini API key** window: get a free key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey), paste it, **Check and save**. The key is verified with a real request; errors are explained (invalid key, no access / API not enabled, quota or billing used up, no network, region not supported). Then allow **Microphone** and **Accessibility**; the window ticks them off as soon as they are granted. Change or delete the key later: menu bar icon → **Gemini key…**.
+After an **update** macOS may ask once for your Mac password to let Jarvis read its key from Keychain: enter it and click “Always Allow”.
 
 ### Cost
 
