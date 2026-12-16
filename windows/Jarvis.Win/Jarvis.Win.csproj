@@ -14,7 +14,7 @@
     <Product>Jarvis</Product>
     <Company>Yeshimkul Beybit</Company>
     <Copyright>MIT License</Copyright>
-    <Version>1.1.0</Version>
+    <Version>1.1.1</Version>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>

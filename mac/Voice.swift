@@ -35,6 +35,17 @@ final class AudioIO {
   private(set) var vp = false               // подавление эха включено
   private var convErrLogged = false
   private var statFrames = 0, statPeak: Float = 0, statAt = Date()
+  // Смена микрофона/динамика (AirPods ушли к телефону или пришли к Mac) останавливает AVAudioEngine,
+  // и сам он не запускается. Следим за уведомлением и за тишиной на входе и перезапускаем движок.
+  private var cfgObserver: NSObjectProtocol?
+  private var watchdog: Timer?
+  private var restartWork: DispatchWorkItem?
+  private var restartTries = 0
+  private var silentRestarts = 0
+  private let micLock = NSLock()
+  private var lastMicAt = Date()           // последний кадр с микрофона (звуковой поток)
+  private var micAge: TimeInterval { micLock.lock(); defer { micLock.unlock() }; return Date().timeIntervalSince(lastMicAt) }
+  private func touchMic() { micLock.lock(); lastMicAt = Date(); micLock.unlock() }
   var onMic: ((Data, Float) -> Void)?     // звук и уровень, из звукового потока
   var onPlayLevel: ((Float) -> Void)?
   var onPlaybackIdle: (() -> Void)?
@@ -46,13 +57,11 @@ final class AudioIO {
     do { try startEngine(voiceProcessing: UserDefaults.standard.bool(forKey: "echoCancel")) }
     catch {
       Log.write("audio: с подавлением эха не запустилось (\(error.localizedDescription)), пробую без него")
-      engine.inputNode.removeTap(onBus: 0)
-      engine.stop()
-      engine = AVAudioEngine()
-      player = AVAudioPlayerNode()
+      teardownEngine()
       try startEngine(voiceProcessing: false)
     }
-    Log.write("audio: started, input \(engine.inputNode.outputFormat(forBus: 0))")
+    Log.write("audio: started, input \(engine.inputNode.outputFormat(forBus: 0)) [\(inputName())]")
+    startWatchdog()
   }
 
   private func startEngine(voiceProcessing: Bool) throws {
@@ -72,16 +81,88 @@ final class AudioIO {
     try engine.start()
     player.play()
     running = true
+    touchMic()
+    cfgObserver = NotificationCenter.default.addObserver(
+      forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main
+    ) { [weak self] _ in self?.scheduleRestart("сменилось звуковое устройство", delay: 0.3) }
   }
 
-  func stop() {
-    if !running { return }
+  private func teardownEngine() {
+    if let o = cfgObserver { NotificationCenter.default.removeObserver(o); cfgObserver = nil }
     engine.inputNode.removeTap(onBus: 0)
     player.stop()
     engine.stop()
-    engine.detach(player)
-    engine = AVAudioEngine()          // чистый движок для следующего включения
+    if engine.attachedNodes.contains(player) { engine.detach(player) }
+    engine = AVAudioEngine()          // чистый движок: берёт текущее устройство по умолчанию
     player = AVAudioPlayerNode()
+  }
+
+  // Несколько уведомлений приходят пачкой (вход и выход меняются по отдельности), поэтому ждём delay.
+  private func scheduleRestart(_ why: String, delay: TimeInterval) {
+    guard running else { return }
+    restartWork?.cancel()
+    let w = DispatchWorkItem { [weak self] in self?.restart(why) }
+    restartWork = w
+    DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: w)
+  }
+
+  private func restart(_ why: String) {
+    restartWork = nil
+    guard running else { return }
+    let hadQueue = queued > 0
+    teardownEngine()
+    queued = 0
+    playEndsAt = .distantPast
+    running = false
+    do {
+      try startEngine(voiceProcessing: vp)
+      restartTries = 0
+      Log.write("audio: \(why) → перезапуск, input \(engine.inputNode.outputFormat(forBus: 0)) [\(inputName())]")
+    } catch {
+      // Сразу после переключения Bluetooth вход бывает ещё «пустым» (0 Гц) — пробуем ещё.
+      running = true
+      restartTries += 1
+      Log.write("audio: \(why) → перезапуск не удался (\(error.localizedDescription)), попытка \(restartTries)")
+      scheduleRestart(why, delay: restartTries < 10 ? 0.5 : 5)
+    }
+    if hadQueue { onPlaybackIdle?() }
+  }
+
+  // Страховка: голос включён, а кадров с микрофона нет — перезапускаем движок.
+  private func startWatchdog() {
+    watchdog?.invalidate()
+    silentRestarts = 0
+    watchdog = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+      guard let self = self, self.running, self.restartWork == nil else { return }
+      if self.micAge < 1 { self.silentRestarts = 0; return }
+      let limit: TimeInterval = self.silentRestarts < 3 ? 2.5 : 15
+      if self.micAge > limit {
+        self.silentRestarts += 1
+        self.restart("микрофон молчит \(Int(limit)) с")
+      }
+    }
+  }
+
+  // Микрофон macOS по умолчанию (для журнала): движок всегда берёт его.
+  private func inputName() -> String {
+    var dev = AudioDeviceID(0)
+    var sz = UInt32(MemoryLayout<AudioDeviceID>.size)
+    var addr = AudioObjectPropertyAddress(mSelector: kAudioHardwarePropertyDefaultInputDevice,
+                                          mScope: kAudioObjectPropertyScopeGlobal, mElement: kAudioObjectPropertyElementMain)
+    guard AudioObjectGetPropertyData(AudioObjectID(kAudioObjectSystemObject), &addr, 0, nil, &sz, &dev) == noErr else { return "?" }
+    addr.mSelector = kAudioObjectPropertyName
+    var name: Unmanaged<CFString>?
+    var nsz = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
+    guard AudioObjectGetPropertyData(dev, &addr, 0, nil, &nsz, &name) == noErr, let n = name?.takeRetainedValue() else { return "id \(dev)" }
+    return n as String
+  }
+
+  func stop() {
+    watchdog?.invalidate(); watchdog = nil
+    restartWork?.cancel(); restartWork = nil
+    restartTries = 0
+    if !running { return }
+    teardownEngine()
     queued = 0
     running = false
   }
@@ -101,6 +182,7 @@ final class AudioIO {
     if let e = err, !convErrLogged { convErrLogged = true; Log.write("audio: converter error \(e.localizedDescription)") }
     let n = Int(out.frameLength)
     guard n > 0, let p = out.int16ChannelData?[0] else { return }
+    touchMic()
     var sum: Float = 0
     for i in 0..<n { let v = Float(p[i]) / 32768; sum += v * v }
     let rms = (sum / Float(n)).squareRoot()
