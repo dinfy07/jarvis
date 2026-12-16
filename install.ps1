@@ -53,7 +53,9 @@ try {
     $zip = Join-Path $work 'Jarvis-Windows.zip'
     try {
         Invoke-WebRequest -UseBasicParsing "$base/Jarvis-Windows.zip" -OutFile $zip
-        $want = ((Invoke-WebRequest -UseBasicParsing "$base/Jarvis-Windows.zip.sha256").Content -split '\s+')[0].Trim().ToLower()
+        $sumFile = Join-Path $work 'Jarvis-Windows.zip.sha256'
+        Invoke-WebRequest -UseBasicParsing "$base/Jarvis-Windows.zip.sha256" -OutFile $sumFile
+        $want = ((Get-Content -Raw $sumFile).Trim() -split '\s+')[0].ToLower()
     } catch { Fail "Download failed: $($_.Exception.Message)" }
     $have = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
     if (-not $want -or $want -ne $have) { Fail 'Checksum mismatch, the download is damaged. Try again.' }
