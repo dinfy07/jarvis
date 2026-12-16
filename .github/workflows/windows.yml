@@ -1,0 +1,61 @@
+# Builds Jarvis for Windows (beta) on every push, checks the shared core on Windows,
+# and attaches Jarvis-Windows.zip (+ .sha256) to a published GitHub Release.
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach the build to (empty: build only)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Core checks (key errors, speech gate, names, tools, orb)
+        run: dotnet run --project windows/Jarvis.Tests -c Release -- selftest
+
+      - name: Orb snapshots
+        run: dotnet run --project windows/Jarvis.Tests -c Release -- snap snaps
+
+      - name: Publish
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          dotnet publish windows/Jarvis.Win -c Release -r win-x64 --self-contained -p:Version=$version -p:DebugType=None -p:DebugSymbols=false -o out/Jarvis
+          if (-not (Test-Path out/Jarvis/Jarvis.exe)) { throw "Jarvis.exe missing" }
+          Compress-Archive -Path out/Jarvis/* -DestinationPath Jarvis-Windows.zip
+          $hash = (Get-FileHash Jarvis-Windows.zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  Jarvis-Windows.zip" | Out-File -Encoding ascii -NoNewline Jarvis-Windows.zip.sha256
+          Write-Host "Jarvis $version, zip $((Get-Item Jarvis-Windows.zip).Length / 1MB) MB, sha256 $hash"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Jarvis-Windows
+          path: |
+            Jarvis-Windows.zip
+            Jarvis-Windows.zip.sha256
+            snaps/*.png
+
+      - name: Attach to release
+        if: github.event_name == 'release' || inputs.tag != ''
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: gh release upload $env:TAG Jarvis-Windows.zip Jarvis-Windows.zip.sha256 --clobber

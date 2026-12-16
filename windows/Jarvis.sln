@@ -1,0 +1,34 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Jarvis.Core", "Jarvis.Core\Jarvis.Core.csproj", "{7885D8EB-5B39-4E82-BC80-05E6CAE5BF84}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Jarvis.Tests", "Jarvis.Tests\Jarvis.Tests.csproj", "{C19F2F10-FB75-4F90-8955-2434A348FEFF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Jarvis.Win", "Jarvis.Win\Jarvis.Win.csproj", "{B3070145-F3A3-4BEA-9EF1-715D4CDB4D72}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7885D8EB-5B39-4E82-BC80-05E6CAE5BF84}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7885D8EB-5B39-4E82-BC80-05E6CAE5BF84}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7885D8EB-5B39-4E82-BC80-05E6CAE5BF84}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7885D8EB-5B39-4E82-BC80-05E6CAE5BF84}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C19F2F10-FB75-4F90-8955-2434A348FEFF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C19F2F10-FB75-4F90-8955-2434A348FEFF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C19F2F10-FB75-4F90-8955-2434A348FEFF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C19F2F10-FB75-4F90-8955-2434A348FEFF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B3070145-F3A3-4BEA-9EF1-715D4CDB4D72}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B3070145-F3A3-4BEA-9EF1-715D4CDB4D72}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B3070145-F3A3-4BEA-9EF1-715D4CDB4D72}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B3070145-F3A3-4BEA-9EF1-715D4CDB4D72}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

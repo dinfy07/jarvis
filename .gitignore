@@ -6,3 +6,8 @@ dist/
 .env.*
 *.log
 snaps/
+bin/
+obj/
+out/
+*.user
+.vs/

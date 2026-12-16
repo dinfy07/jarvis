@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Jarvis</RootNamespace>
+    <AssemblyName>Jarvis.Core</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" Version="2.88.9" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\shared\prompt.txt" LogicalName="shared.prompt.txt" />
+    <EmbeddedResource Include="..\..\shared\tools.json" LogicalName="shared.tools.json" />
+    <EmbeddedResource Include="..\..\shared\config.json" LogicalName="shared.config.json" />
+  </ItemGroup>
+</Project>
