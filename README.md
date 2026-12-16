@@ -21,7 +21,7 @@ macOS 14+ · Windows 10/11 (бета)
 
 ## Қазақша
 
-**Jarvis** — Mac-қа арналған дауыстық көмекші. Экранның жоғарғы жағындағы шарды оң жақтағы **⌥ Option** пернесімен қосасыз да, айтасыз:
+**Jarvis** — Mac пен Windows-қа арналған дауыстық көмекші. Экранның жоғарғы жағындағы шарды Mac-та оң жақтағы **⌥ Option**, Windows-та **Ctrl+Alt+J** пернесімен қосасыз да, айтасыз:
 
 - «Калькуляторды аш», «Telegram аш»
 - «Айгүлге жаз, кешігемін» → чатты ашып, мәтінді жазады
@@ -63,7 +63,7 @@ Windows-та әзірге жұмыс істейді: қолданба мен с�
 
 ## Русский
 
-**Jarvis** — голосовой помощник для Mac. Сфера под чёлкой включается **правым ⌥ Option** (коротко нажать) или кликом. Скажите:
+**Jarvis** — голосовой помощник для Mac и Windows. Сфера вверху экрана включается **правым ⌥ Option** на Mac (коротко нажать), **Ctrl+Alt+J** на Windows или кликом. Скажите:
 
 - «Открой Калькулятор», «Зайди в Телеграм»
 - «Напиши Айгуль, что я опоздаю» → откроет чат и вставит текст (мессенджер не назван — WhatsApp)
@@ -179,7 +179,7 @@ powershell -ExecutionPolicy Bypass -c "& ([scriptblock]::Create((irm https://raw
 
 ## English
 
-**Jarvis** is a voice assistant for the Mac. Tap the **right ⌥ Option** key (or click the orb under the notch) and say:
+**Jarvis** is a voice assistant for Mac and Windows. Tap the **right ⌥ Option** key on a Mac or press **Ctrl+Alt+J** on Windows (or click the orb at the top of the screen) and say:
 
 - “Open Calculator”, “Open Telegram”
 - “Write to Aigul that I’ll be late” → opens the chat and types the text (WhatsApp if no messenger is named)
